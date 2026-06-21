@@ -2,7 +2,11 @@ export type Category = 'savings' | 'fixed' | 'food' | 'wants' | 'other'
 export type CycleStatus = 'active' | 'closed'
 export type ExpenseSource = 'web' | 'telegram'
 
-export interface SettingsRow {
+// NOTE: these are `type` aliases, not interfaces, on purpose. supabase-js's
+// schema generics require each Row to satisfy `Record<string, unknown>`, and
+// TS interfaces lack the implicit index signature that object-literal type
+// aliases have. Using `interface` here makes the typed client collapse to `never`.
+export type SettingsRow = {
   user_id: string
   currency: string
   default_salary: number
@@ -14,7 +18,7 @@ export interface SettingsRow {
   daily_report_hour: number
 }
 
-export interface CycleRow {
+export type CycleRow = {
   id: string
   user_id: string
   started_at: string
@@ -27,7 +31,7 @@ export interface CycleRow {
   alerts_fired: number[]
 }
 
-export interface ExpenseRow {
+export type ExpenseRow = {
   id: string
   user_id: string
   cycle_id: string
@@ -38,13 +42,30 @@ export interface ExpenseRow {
   created_at: string
 }
 
-// Minimal typing for supabase-js generics.
+// Minimal typing for supabase-js generics. The shape (Views/Functions/Enums/
+// CompositeTypes + per-table Relationships) matches what supabase-js's
+// GenericSchema expects; omitting them collapses insert/update args to `never`.
+type TableShape<Row> = {
+  Row: Row
+  Insert: Partial<Row>
+  Update: Partial<Row>
+  Relationships: []
+}
+
 export interface Database {
   public: {
     Tables: {
-      settings: { Row: SettingsRow; Insert: Partial<SettingsRow>; Update: Partial<SettingsRow> }
-      cycles: { Row: CycleRow; Insert: Partial<CycleRow>; Update: Partial<CycleRow> }
-      expenses: { Row: ExpenseRow; Insert: Partial<ExpenseRow>; Update: Partial<ExpenseRow> }
+      settings: TableShape<SettingsRow>
+      cycles: TableShape<CycleRow>
+      expenses: TableShape<ExpenseRow>
     }
+    Views: Record<string, never>
+    Functions: Record<string, never>
+    Enums: {
+      category: Category
+      cycle_status: CycleStatus
+      expense_source: ExpenseSource
+    }
+    CompositeTypes: Record<string, never>
   }
 }
