@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc *)",
+      "Bash(curl -s -w \"\\\\nHTTP %{http_code}\\\\n\" \"https://jkkrfbviijewfmemneyg.supabase.co/rest/v1/settings?select=user_id\" -H \"apikey: sb_publishable_OQ55i9BS3ja99WIj_9LtIQ_d5hZJC0-\" -H \"Authorization: Bearer sb_publishable_OQ55i9BS3ja99WIj_9LtIQ_d5hZJC0-\")"
+    ]
+  }
+}
